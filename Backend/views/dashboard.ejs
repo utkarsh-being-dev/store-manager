@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Store Manager Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-50 min-h-screen">
+
+    <%- include('partials/navbar') %>
+
+    <!-- Header -->
+    <header class="bg-white border-b border-gray-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+            <div class="flex justify-between items-center">
+                <h1 class="text-2xl font-semibold text-gray-900">Store Manager</h1>
+                <a
+                    href="/add/item"
+                    class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition">
+                    + Add Product
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+        <!-- Stats Overview -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <div class="bg-white p-6 rounded-lg border border-gray-200">
+                <p class="text-sm text-gray-600 mb-1">Total Products</p>
+                <p class="text-3xl font-semibold text-gray-900">
+                    <%= products.length %>
+                </p>
+            </div>
+            <div class="bg-white p-6 rounded-lg border border-gray-200">
+                <p class="text-sm text-gray-600 mb-1">Total Stock</p>
+                <p class="text-3xl font-semibold text-gray-900">
+                    <%= products.reduce((sum, p)=> sum + p.stock, 0) %>
+                </p>
+            </div>
+            <div class="bg-white p-6 rounded-lg border border-gray-200">
+                <p class="text-sm text-gray-600 mb-1">Total Value</p>
+                <p class="text-3xl font-semibold text-gray-900">₹<%= products.reduce((sum, p)=> sum + (p.price *
+                        p.stock), 0).toFixed(2) %></p>
+            </div>
+        </div>
+
+        <!-- Products Table -->
+        <div class="bg-white rounded-lg border border-gray-200 overflow-hidden">
+            <div class="px-6 py-4 border-b border-gray-200">
+                <h2 class="text-lg font-semibold text-gray-900">Products</h2>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full">
+                    <thead class="bg-gray-50 border-b border-gray-200">
+                        <tr>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">
+                                Product</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">
+                                Category</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">
+                                Price</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">
+                                Stock</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">
+                                Brand</th>
+                            <th class="px-6 py-3 text-right text-xs font-medium text-gray-600 uppercase tracking-wider">
+                                Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-200">
+                        <% products.forEach((product)=> { %>
+                            <tr class="hover:bg-gray-50 transition">
+                                <td class="px-6 py-4">
+                                    <div class="flex items-center">
+                                        <% if (product.images && product.images.length> 0) { %>
+                                            <img src="<%= product.images[0] %>" alt="<%= product.name %>"
+                                                class="w-10 h-10 rounded object-cover mr-3" />
+                                            <% } else { %>
+                                                <div
+                                                    class="w-10 h-10 rounded bg-gray-200 mr-3 flex items-center justify-center">
+                                                    <span class="text-gray-400 text-xs">NoImg</span>
+                                                </div>
+                                                <% } %>
+                                                    <div>
+                                                        <p class="text-sm font-medium text-gray-900">
+                                                            <%= product.name %>
+                                                        </p>
+                                                        <% if (product.description) { %>
+                                                            <p class="text-xs text-gray-500 truncate max-w-xs">
+                                                                <%= product.description %>
+                                                            </p>
+                                                            <% } %>
+                                                    </div>
+                                    </div>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <span
+                                        class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                                        <%= product.category %>
+                                    </span>
+                                </td>
+                                <td class="px-6 py-4 text-sm text-gray-900">
+                                    ₹<%= product.price.toFixed(2) %>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <span
+                                        class="text-sm <%= product.stock < 10 ? 'text-red-600 font-medium' : 'text-gray-900' %>">
+                                        <%= product.stock %>
+                                            <% if (product.stock < 10) { %>
+                                                <span class="text-xs text-red-500">(Low)</span>
+                                                <% } %>
+                                    </span>
+                                </td>
+                                <td class="px-6 py-4 text-sm text-gray-600">
+                                    <%= product.brand || '-' %>
+                                </td>
+                                <td class="px-6 py-4 text-right text-sm">
+                                    <a 
+                                    class="text-blue-600 hover:text-blue-800 mr-3 font-medium"
+                                    href="/edit/<%= product._id%>"
+                                    >
+                                    Edit
+                                    </a>
+                                    <button class="text-red-600 hover:text-red-800 font-medium"
+                                        onclick="deleteProd('<%= product._id %>')">Delete</button>
+                                </td>
+                            </tr>
+                            <% }) %>
+                    </tbody>
+                </table>
+            </div>
+
+            <% if (products.length===0) { %>
+                <div class="text-center py-12">
+                    <p class="text-gray-500 text-sm">No products found. Add your first product to get started.</p>
+                </div>
+                <% } %>
+        </div>
+
+    </main>
+
+    <script>
+        async function deleteProd(id) {
+            if (!confirm('Are you sure you want to delete this product?')) return;
+
+            const res = await fetch(`/delete/${id}`, { method: 'DELETE' });
+
+            if (res.ok) {
+                const data = await res.json();
+                alert(data.message);
+                location.reload();
+            } else {
+                const data = await res.json();
+                alert(data.message || 'Failed to delete product');
+            }
+        }
+    </script>
+
+</body>
+
+</html>

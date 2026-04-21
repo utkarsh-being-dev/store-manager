@@ -1,0 +1,137 @@
+<!-- Navbar Partial -->
+<nav class="bg-white border-b border-gray-200 sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex justify-between items-center h-16">
+            
+            <!-- Logo/Brand -->
+            <div class="flex items-center">
+                <a href="/dashboard" class="flex items-center">
+                    <div class="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center mr-3">
+                        <span class="text-white font-bold text-lg">S</span>
+                    </div>
+                    <span class="text-xl font-semibold text-gray-900">StoreManager</span>
+                </a>
+            </div>
+
+            <!-- Desktop Navigation -->
+            <div class="hidden md:flex items-center space-x-1">
+                <a href="/dashboard" class="px-4 py-2 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-100 hover:text-gray-900 transition">
+                    Dashboard
+                </a>
+                <a href="/add/item" class="px-4 py-2 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-100 hover:text-gray-900 transition">
+                    Add Item
+                </a>
+                <a href="/categories" class="px-4 py-2 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-100 hover:text-gray-900 transition">
+                    Categories
+                </a>
+                <a href="/inventory" class="px-4 py-2 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-100 hover:text-gray-900 transition">
+                    Inventory
+                </a>
+            </div>
+
+            <!-- Right Side Actions -->
+            <div class="hidden md:flex items-center space-x-4 relative">
+                <!-- Notification Bell -->
+                <button class="p-2 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-lg transition">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path>
+                    </svg>
+                </button>
+
+                <!-- User Dropdown -->
+                <div class="relative">
+                    <button id="userMenuButton" class="p-2 bg-gray-200 hover:bg-gray-300 rounded-full flex items-center justify-center transition">
+                        <!-- User icon -->
+                        <svg class="w-5 h-5 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M5.121 17.804A9 9 0 1118.879 17.8M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                        </svg>
+                    </button>
+
+                    <!-- Dropdown Menu -->
+                    <div id="userDropdown" class="hidden absolute right-0 mt-2 w-36 bg-white border border-gray-200 rounded-lg shadow-lg z-50">
+                        <a href="#" onclick="logout()" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 transition">Logout</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mobile Menu Button -->
+            <button class="md:hidden p-2 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-lg transition" onclick="toggleMobileMenu()">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    <!-- Mobile Menu -->
+    <div id="mobileMenu" class="hidden md:hidden border-t border-gray-200">
+        <div class="px-4 py-3 space-y-1">
+            <a href="/dashboard" class="block px-4 py-2 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-100 hover:text-gray-900 transition">
+                Dashboard
+            </a>
+            <a href="/add/item" class="block px-4 py-2 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-100 hover:text-gray-900 transition">
+                Add Item
+            </a>
+            <a href="/categories" class="block px-4 py-2 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-100 hover:text-gray-900 transition">
+                Categories
+            </a>
+            <a href="/inventory" class="block px-4 py-2 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-100 hover:text-gray-900 transition">
+                Inventory
+            </a>
+            <a href="#" onclick="logout()" class="block px-4 py-2 rounded-lg text-sm font-medium text-red-600 hover:bg-red-50 transition">
+                Logout
+            </a>
+        </div>
+    </div>
+</nav>
+
+<script>
+    // Toggle mobile menu
+    function toggleMobileMenu() {
+        const menu = document.getElementById('mobileMenu');
+        menu.classList.toggle('hidden');
+    }
+
+    // Toggle user dropdown
+    document.getElementById('userMenuButton')?.addEventListener('click', () => {
+        document.getElementById('userDropdown').classList.toggle('hidden');
+    });
+
+    // Logout logic
+    async function logout() {
+        try {
+            const res = await fetch('/logout', { method: 'GET' });
+            if (res.ok) {
+                window.location.href = '/login';
+            } else {
+                alert('Logout failed');
+            }
+        } catch (err) {
+            console.error(err);
+            alert('Something went wrong.');
+        }
+    }
+
+    // Highlight active page
+    document.addEventListener('DOMContentLoaded', function() {
+        const currentPath = window.location.pathname;
+        const navLinks = document.querySelectorAll('nav a[href]');
+        
+        navLinks.forEach(link => {
+            if (link.getAttribute('href') === currentPath) {
+                link.classList.remove('text-gray-700', 'hover:bg-gray-100');
+                link.classList.add('bg-blue-50', 'text-blue-600');
+            }
+        });
+    });
+
+    // Close dropdown on outside click
+    document.addEventListener('click', function(e) {
+        const dropdown = document.getElementById('userDropdown');
+        const button = document.getElementById('userMenuButton');
+        if (dropdown && !dropdown.contains(e.target) && !button.contains(e.target)) {
+            dropdown.classList.add('hidden');
+        }
+    });
+</script>

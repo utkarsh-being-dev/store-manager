@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventory</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-50 min-h-screen">
+    <%- include('partials/navbar') %>
+
+        <main class="max-w-7xl mx-auto px-6 py-8">
+            <div class="flex justify-between items-center mb-6">
+                <h1 class="text-2xl font-semibold text-gray-900">Inventory Management</h1>
+                <a href="/dashboard" class="text-blue-600 hover:text-blue-800 font-medium">← Back to Dashboard</a>
+            </div>
+
+            <div class="mb-6 bg-white p-4 rounded-lg border border-gray-200">
+                <form action="/inventory/upload-csv" method="POST" enctype="multipart/form-data"
+                    class="flex items-center gap-4">
+                    <input type="file" name="csvFile" accept=".csv" required
+                        class="border border-gray-300 rounded p-2 text-sm focus:ring focus:ring-blue-200">
+                    <button type="submit"
+                        class="bg-blue-600 hover:bg-blue-700 text-white text-sm px-4 py-2 rounded transition">
+                        Upload CSV
+                    </button>
+                </form>
+                <p class="text-xs text-gray-500 mt-2">Upload a CSV file with columns:
+                    <code>name, category, price, stock, brand, description, images</code>
+                </p>
+            </div>
+
+
+            <div class="bg-white shadow-sm rounded-lg border border-gray-200 overflow-hidden">
+                <table class="w-full">
+                    <thead class="bg-gray-100 border-b border-gray-200">
+                        <tr>
+                            <th
+                                class="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                                Product</th>
+                            <th
+                                class="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                                Stock</th>
+                            <th
+                                class="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                                Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-200">
+                        <% products.forEach(p=> { %>
+                            <tr class="<%= p.stock < 10 ? 'bg-red-50' : '' %>">
+                                <td class="px-6 py-4 font-medium text-gray-900">
+                                    <%= p.name %>
+                                </td>
+                                <td class="px-6 py-4 text-gray-700">
+                                    <%= p.stock %>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <form class="inline" onsubmit="return updateStock(event, '<%= p._id %>', 5)">
+                                        <button type="submit"
+                                            class="bg-green-600 hover:bg-green-700 text-white text-sm px-3 py-1 rounded">+5</button>
+                                    </form>
+                                    <form class="inline" onsubmit="return updateStock(event, '<%= p._id %>', -5)">
+                                        <button type="submit"
+                                            class="bg-red-600 hover:bg-red-700 text-white text-sm px-3 py-1 rounded">-5</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            <% }) %>
+                    </tbody>
+                </table>
+
+                <% if (products.length===0) { %>
+                    <div class="text-center py-12 text-gray-500 text-sm">
+                        No products found in inventory.
+                    </div>
+                    <% } %>
+            </div>
+
+        </main>
+
+        <script>
+            async function updateStock(e, id, change) {
+                e.preventDefault();
+
+                const res = await fetch(`/inventory/update-stock/${id}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ change }),
+                });
+
+                const data = await res.json();
+
+                if (res.ok) {
+                    alert(`Stock updated: Now ${data.stock}`);
+                    location.reload();
+                } else {
+                    alert(data.message || 'Error updating stock');
+                }
+            }
+        </script>
+</body>
+
+</html>

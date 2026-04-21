@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Add Product</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 min-h-screen">
+
+  <%- include('partials/navbar') %>
+
+  <% const defaultCategory = ['Electronics', 'Fashion', 'Grocery']; %>
+
+  <!-- Header -->
+  <header class="bg-white border-b border-gray-200">
+    <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+      <h1 class="text-2xl font-semibold text-gray-900">Add New Product</h1>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="bg-white rounded-lg border border-gray-200 p-6 sm:p-8">
+
+      <form action="/add/item" enctype="multipart/form-data" method="post" class="space-y-6">
+
+        <!-- Product Name -->
+        <div>
+          <label for="name" class="block text-sm font-medium text-gray-700 mb-2">
+            Product Name <span class="text-red-500">*</span>
+          </label>
+          <input 
+            type="text" 
+            name="name" 
+            id="name"
+            placeholder="Enter product name"
+            required
+            class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition"
+          >
+        </div>
+
+        <!-- Description -->
+        <div>
+          <label for="txtarea" class="block text-sm font-medium text-gray-700 mb-2">
+            Description
+          </label>
+          <textarea 
+            name="description" 
+            id="txtarea"
+            rows="4"
+            placeholder="Enter product description"
+            class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition resize-none"
+          ></textarea>
+        </div>
+
+        <!-- Price and Stock Row -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+          <!-- Price -->
+          <div>
+            <label for="price" class="block text-sm font-medium text-gray-700 mb-2">
+              Price <span class="text-red-500">*</span>
+            </label>
+            <div class="relative">
+              <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500">₹</span>
+              <input 
+                type="number" 
+                name="price" 
+                id="price"
+                placeholder="0.00"
+                step="0.01"
+                min="0"
+                required
+                class="w-full pl-8 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition"
+              >
+            </div>
+          </div>
+
+          <!-- Stock -->
+          <div>
+            <label for="stock" class="block text-sm font-medium text-gray-700 mb-2">
+              Stock <span class="text-red-500">*</span>
+            </label>
+            <input 
+              type="number" 
+              name="stock" 
+              id="stock"
+              placeholder="0"
+              min="0"
+              required
+              class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition"
+            >
+          </div>
+        </div>
+
+        <!-- Category and Brand Row -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+          <!-- Category -->
+          <div>
+            <label for="category" class="block text-sm font-medium text-gray-700 mb-2">
+              Category <span class="text-red-500">*</span>
+            </label>
+            <select 
+              name="category" 
+              id="category" 
+              required
+              class="w-full px-4 py-2 border border-gray-300 rounded-lg bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition"
+            >
+              <option value="" disabled selected>Select a category</option>
+
+              <optgroup label="Default Categories">
+                <% defaultCategory.forEach(val => { %>
+                  <option value="<%= val %>"><%= val %></option>
+                <% }) %>
+              </optgroup>
+
+              <% if (categories && categories.length > 0) { %>
+              <optgroup label="Custom Categories">
+                <% categories.forEach(cat => { %>
+                  <option value="<%= cat.name %>"><%= cat.name %></option>
+                <% }) %>
+              </optgroup>
+              <% } %>
+            </select>
+          </div>
+
+          <!-- Brand -->
+          <div>
+            <label for="brand" class="block text-sm font-medium text-gray-700 mb-2">
+              Brand
+            </label>
+            <input 
+              type="text" 
+              name="brand" 
+              id="brand"
+              placeholder="Enter brand name"
+              class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition"
+            >
+          </div>
+        </div>
+
+        <!-- Product Images -->
+        <div>
+          <label for="prodImages" class="block text-sm font-medium text-gray-700 mb-2">
+            Product Images
+          </label>
+          <div class="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center hover:border-blue-500 transition">
+            <input 
+              type="file" 
+              name="prodImages" 
+              id="prodImages"
+              multiple
+              accept="image/*"
+              class="hidden"
+              onchange="updateFileLabel(this)"
+            >
+            <label for="prodImages" class="cursor-pointer">
+              <div class="text-gray-600">
+                <svg class="mx-auto h-12 w-12 text-gray-400 mb-3" stroke="currentColor" fill="none" viewBox="0 0 48 48">
+                  <path 
+                    d="M28 8H12a4 4 0 00-4 4v20m32-12v8m0 0v8a4 4 0 01-4 4H12a4 4 0 01-4-4v-4m32-4l-3.172-3.172a4 4 0 00-5.656 0L28 28M8 32l9.172-9.172a4 4 0 015.656 0L28 28m0 0l4 4m4-24h8m-4-4v8m-12 4h.02"
+                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                <p class="text-sm font-medium" id="fileLabel">
+                  Click to upload images
+                </p>
+                <p class="text-xs text-gray-500 mt-1">PNG, JPG, WEBP up to 10MB</p>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <!-- Submit Button -->
+        <div class="flex gap-4 pt-4">
+          <button 
+            type="submit"
+            class="flex-1 bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg font-medium transition"
+          >
+            Add Product
+          </button>
+          <a 
+            href="/dashboard"
+            class="px-6 py-3 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 font-medium transition text-center"
+          >
+            Cancel
+          </a>
+        </div>
+
+      </form>
+    </div>
+  </main>
+
+  <script>
+    function updateFileLabel(input) {
+      const label = document.getElementById('fileLabel');
+      const fileCount = input.files.length;
+
+      if (fileCount > 0) {
+        label.textContent = `${fileCount} file${fileCount > 1 ? 's' : ''} selected`;
+      } else {
+        label.textContent = 'Click to upload images';
+      }
+    }
+  </script>
+
+</body>
+</html>
